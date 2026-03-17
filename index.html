@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0C0D10">
+<title>Erste Hilfe</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Erste Hilfe">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root {
+  --bg:       #0C0D10;
+  --s1:       #141519;
+  --s2:       #1D1F25;
+  --s3:       #25272F;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.12);
+  --red:      #E8192C;
+  --red-dim:  rgba(232,25,44,0.15);
+  --red-glow: rgba(232,25,44,0.35);
+  --green:    #16A34A;
+  --green-dim:rgba(22,163,74,0.15);
+  --amber:    #D97706;
+  --amber-dim:rgba(217,119,6,0.12);
+  --baby:     #7C3AED;
+  --baby-dim: rgba(124,58,237,0.15);
+  --text:     #F1F3F9;
+  --muted:    #6B7280;
+  --white:    #FFFFFF;
+  --font:     -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif;
+}
+
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; overflow:hidden; background:var(--bg); }
+body { font-family:var(--font); color:var(--text); overflow:hidden; }
+
+/* ══ LAYOUT ══ */
+.screen { display:none; position:fixed; inset:0; flex-direction:column; }
+.screen.show { display:flex; }
+.scroll { flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+.scroll::-webkit-scrollbar { width:2px; }
+.scroll::-webkit-scrollbar-thumb { background:var(--s3); }
+
+/* ══ SPLASH ══ */
+#splash {
+  background:var(--bg); align-items:center; justify-content:center;
+  flex-direction:column; gap:24px; cursor:pointer; user-select:none;
+}
+.splash-cross {
+  width:80px; height:80px; background:var(--red); border-radius:18px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:44px; font-weight:900; color:white;
+  box-shadow: 0 0 60px var(--red-glow);
+  animation: breathe 2s infinite;
+}
+@keyframes breathe {
+  0%,100% { box-shadow:0 0 40px var(--red-glow); }
+  50%      { box-shadow:0 0 80px rgba(232,25,44,0.6); }
+}
+.splash-title { font-size:28px; font-weight:900; letter-spacing:-0.5px; }
+.splash-sub   { font-size:14px; color:var(--muted); }
+.splash-tap   {
+  margin-top:8px; background:var(--red); color:white;
+  padding:16px 40px; border-radius:14px; font-size:17px; font-weight:800;
+  box-shadow:0 4px 24px var(--red-glow);
+}
+
+/* ══ TOP BAR ══ */
+.topbar {
+  padding:12px 14px; background:var(--s1);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:10px; flex-shrink:0; position:relative; z-index:10;
+}
+.btn-back {
+  width:36px; height:36px; border-radius:10px;
+  background:var(--s2); border:1px solid var(--border2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; cursor:pointer; flex-shrink:0; color:var(--text);
+  transition:background 0.15s;
+}
+.btn-back:active { background:var(--s3); }
+.topbar-info { flex:1; min-width:0; }
+.topbar-title { font-size:15px; font-weight:800; }
+.topbar-sub   { font-size:11px; color:var(--muted); margin-top:1px; }
+.notruf-btn {
+  background:var(--red); color:white; border:none; border-radius:10px;
+  padding:8px 14px; font-size:15px; font-weight:900;
+  cursor:pointer; flex-shrink:0; letter-spacing:1px;
+  font-family:var(--font); font-variant-numeric:tabular-nums;
+  box-shadow:0 2px 10px var(--red-glow);
+}
+
+/* ══ HOME SCREEN ══ */
+.home-header {
+  padding:18px 16px 14px;
+  background:linear-gradient(160deg,#1a0508 0%,var(--s1) 100%);
+  border-bottom:1px solid var(--border); flex-shrink:0;
+  position:relative; overflow:hidden;
+}
+.home-header::after {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 90% 50%, rgba(232,25,44,0.07) 0%, transparent 60%);
+  pointer-events:none;
+}
+.home-badge {
+  display:flex; align-items:center; gap:6px; margin-bottom:10px;
+}
+.badge-dot { width:7px; height:7px; background:var(--red); border-radius:50%; animation:blink 1.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:0.3} }
+.badge-txt { font-size:10px; font-weight:700; letter-spacing:3px; color:var(--red); text-transform:uppercase; }
+
+.home-title { font-size:24px; font-weight:900; letter-spacing:-0.5px; line-height:1.1; }
+.home-sub   { font-size:12px; color:var(--muted); margin-top:4px; }
+
+.notruf-strip {
+  background:var(--red-dim); border-bottom:1px solid rgba(232,25,44,0.2);
+  padding:11px 16px; display:flex; align-items:center; gap:10px;
+  cursor:pointer; flex-shrink:0; transition:background 0.15s;
+}
+.notruf-strip:active { background:rgba(232,25,44,0.22); }
+.notruf-strip-txt { flex:1; font-size:12px; color:var(--muted); }
+.notruf-strip-txt strong { color:var(--red); }
+.notruf-strip-num { font-size:22px; font-weight:900; color:var(--red); font-variant-numeric:tabular-nums; }
+
+.section-label {
+  padding:16px 16px 8px;
+  font-size:9px; font-weight:700; letter-spacing:3px;
+  text-transform:uppercase; color:var(--muted);
+}
+.symptom-grid {
+  padding:0 12px 20px;
+  display:grid; grid-template-columns:1fr 1fr; gap:8px;
+}
+.sym-card {
+  background:var(--s1); border:1px solid var(--border);
+  border-radius:14px; padding:16px 14px;
+  cursor:pointer; transition:all 0.15s;
+  position:relative; overflow:hidden;
+  display:flex; flex-direction:column; gap:8px;
+}
+.sym-card::before {
+  content:''; position:absolute;
+  top:0; left:0; width:3px; height:100%;
+  border-radius:14px 0 0 14px;
+}
+.sym-card.crit::before { background:var(--red); }
+.sym-card.high::before { background:var(--amber); }
+.sym-card.med::before  { background:#3B82F6; }
+.sym-card.baby::before { background:var(--baby); }
+.sym-card:active { transform:scale(0.97); background:var(--s2); }
+.sym-icon  { font-size:28px; line-height:1; }
+.sym-label { font-size:14px; font-weight:800; color:var(--text); line-height:1.25; }
+.sym-desc  { font-size:11px; color:var(--muted); line-height:1.4; }
+.sym-sev   {
+  display:inline-block; margin-top:2px;
+  font-size:8px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+  padding:3px 8px; border-radius:5px;
+}
+.crit .sym-sev { background:var(--red-dim);   color:var(--red); }
+.high .sym-sev { background:var(--amber-dim);  color:var(--amber); }
+.med  .sym-sev { background:rgba(59,130,246,0.12); color:#60A5FA; }
+.baby .sym-sev { background:var(--baby-dim);   color:#A78BFA; }
+
+/* ══ TRIAGE SCREEN ══ */
+.triage-body {
+  flex:1; display:flex; flex-direction:column;
+  padding:0 16px 32px; justify-content:space-between;
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
+}
+.triage-q-wrap {
+  margin-top:24px; flex:1;
+}
+.q-badge {
+  font-size:9px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
+  color:var(--muted); margin-bottom:10px;
+}
+.q-text {
+  font-size:22px; font-weight:900; line-height:1.3;
+  letter-spacing:-0.3px; margin-bottom:10px;
+}
+.q-sub {
+  font-size:13px; color:var(--muted); line-height:1.6; margin-bottom:14px;
+}
+.q-warn {
+  background:var(--red-dim); border:1px solid rgba(232,25,44,0.25);
+  border-radius:10px; padding:11px 13px;
+  font-size:12px; color:#FCA5A5; line-height:1.55; margin-bottom:14px;
+}
+.triage-btns {
+  display:flex; flex-direction:column; gap:10px; margin-top:20px;
+}
+.triage-btn {
+  width:100%; border:none; border-radius:14px;
+  padding:18px; font-size:17px; font-weight:800;
+  cursor:pointer; font-family:var(--font);
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  transition:all 0.15s; letter-spacing:0.3px;
+}
+.triage-btn:active { transform:scale(0.98); }
+.btn-yes { background:var(--green); color:white; box-shadow:0 4px 16px rgba(22,163,74,0.3); }
+.btn-no  { background:var(--s2); color:var(--text); border:1px solid var(--border2); }
+.btn-yes:active { background:#15803D; }
+.btn-no:active  { background:var(--s3); }
+
+.voice-row {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  margin-top:14px; padding:10px;
+}
+.mic-btn {
+  width:48px; height:48px; border-radius:50%;
+  background:var(--s2); border:1.5px solid var(--border2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; cursor:pointer; transition:all 0.2s;
+}
+.mic-btn.listening {
+  background:rgba(34,211,238,0.1); border-color:#22D3EE;
+  box-shadow:0 0 16px rgba(34,211,238,0.3);
+  animation:mic-pulse 0.8s infinite;
+}
+@keyframes mic-pulse { 0%,100%{transform:scale(1)}50%{transform:scale(1.1)} }
+.mic-label { font-size:11px; color:var(--muted); }
+
+/* ══ BABY SUB SCREEN ══ */
+.baby-grid {
+  padding:0 12px 20px;
+  display:flex; flex-direction:column; gap:8px;
+}
+.baby-sym {
+  background:var(--s1); border:1px solid var(--border);
+  border-radius:14px; padding:16px;
+  cursor:pointer; transition:all 0.15s;
+  display:flex; align-items:center; gap:14px;
+}
+.baby-sym:active { background:var(--s2); transform:scale(0.98); }
+.baby-sym-icon { font-size:32px; flex-shrink:0; }
+.baby-sym-text {}
+.baby-sym-label { font-size:15px; font-weight:800; }
+.baby-sym-desc  { font-size:12px; color:var(--muted); margin-top:2px; line-height:1.4; }
+
+/* ══ PROTOCOL SCREEN ══ */
+.proto-progress {
+  height:2px; background:var(--s2); flex-shrink:0;
+}
+.proto-progress-fill {
+  height:100%; background:var(--red);
+  transition:width 0.4s ease;
+  box-shadow:0 0 6px var(--red-glow);
+}
+.proto-prog-label {
+  padding:5px 16px;
+  font-size:10px; color:var(--muted); text-align:right; flex-shrink:0;
+  font-variant-numeric:tabular-nums;
+}
+.proto-steps { padding:12px 14px 80px; }
+
+.step-card {
+  background:var(--s1); border:1px solid var(--border);
+  border-radius:12px; margin-bottom:8px; overflow:hidden;
+  transition:all 0.2s;
+}
+.step-card.active-step  { border-color:rgba(232,25,44,0.4); box-shadow:0 2px 20px rgba(232,25,44,0.08); }
+.step-card.done-step    { opacity:0.5; border-color:rgba(22,163,74,0.2); }
+
+.step-header {
+  display:flex; align-items:center; gap:10px;
+  padding:13px 14px; cursor:pointer; user-select:none;
+}
+.step-num {
+  width:30px; height:30px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:800; transition:all 0.2s;
+  font-variant-numeric:tabular-nums;
+}
+.step-card:not(.active-step):not(.done-step) .step-num { background:var(--s2); color:var(--muted); }
+.step-card.active-step .step-num { background:var(--red); color:white; box-shadow:0 0 10px var(--red-glow); }
+.step-card.done-step .step-num   { background:var(--green-dim); color:var(--green); }
+
+.step-texts { flex:1; }
+.step-name  { font-size:14px; font-weight:700; }
+.step-short { font-size:11px; color:var(--muted); margin-top:1px; }
+
+.step-spk {
+  width:30px; height:30px; border-radius:8px;
+  background:var(--s2); border:1px solid var(--border2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; cursor:pointer; flex-shrink:0; transition:all 0.15s;
+}
+.step-spk:active { border-color:#22D3EE; background:rgba(34,211,238,0.1); }
+
+.step-body {
+  display:none; padding:0 14px 14px; border-top:1px solid var(--border);
+}
+.step-card.active-step .step-body { display:block; }
+
+.step-instruction {
+  font-size:14px; color:var(--text); line-height:1.7; margin-top:12px;
+}
+.step-instruction strong { color:white; font-weight:800; }
+
+.step-warn {
+  margin-top:10px; background:var(--red-dim);
+  border-left:3px solid var(--red); border-radius:0 8px 8px 0;
+  padding:9px 12px; font-size:12px; color:#FCA5A5; line-height:1.55;
+}
+.step-tip {
+  margin-top:9px; background:rgba(59,130,246,0.08);
+  border-left:3px solid #3B82F6; border-radius:0 8px 8px 0;
+  padding:9px 12px; font-size:12px; color:#93C5FD; line-height:1.55;
+}
+.step-amber {
+  margin-top:9px; background:var(--amber-dim);
+  border-left:3px solid var(--amber); border-radius:0 8px 8px 0;
+  padding:9px 12px; font-size:12px; color:#FCD34D; line-height:1.55;
+}
+
+.btn-step-done {
+  margin-top:14px; width:100%; background:var(--red); color:white;
+  border:none; border-radius:10px; padding:14px;
+  font-size:14px; font-weight:800; cursor:pointer;
+  font-family:var(--font); transition:background 0.15s;
+  box-shadow:0 4px 16px rgba(232,25,44,0.2);
+}
+.btn-step-done:active { background:#C01020; }
+.btn-step-done.final { background:var(--green); box-shadow:0 4px 16px rgba(22,163,74,0.25); }
+.btn-step-done.final:active { background:#15803D; }
+
+.btn-cpr-launch {
+  margin-top:14px; width:100%;
+  background:var(--red); color:white; border:none; border-radius:10px;
+  padding:16px; font-size:16px; font-weight:900; cursor:pointer;
+  font-family:var(--font);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  box-shadow:0 6px 20px var(--red-glow);
+  animation:breathe 2s infinite;
+}
+
+/* ══ CPR SCREEN ══ */
+#cpr-screen {
+  background:var(--bg); position:fixed; inset:0; z-index:100;
+  flex-direction:column; align-items:center;
+}
+.cpr-topbar {
+  width:100%; padding:12px 16px;
+  display:flex; align-items:center; gap:12px; flex-shrink:0;
+}
+.cpr-mode-label {
+  flex:1; text-align:center;
+  font-size:12px; font-weight:700; letter-spacing:2px;
+  text-transform:uppercase; color:var(--muted);
+}
+.cpr-main {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:0;
+  width:100%;
+}
+
+/* SVG Arc */
+.cpr-arc-wrap { position:relative; width:230px; height:230px; flex-shrink:0; }
+.cpr-arc-wrap svg { position:absolute; inset:0; width:100%; height:100%; }
+.cpr-inner {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:4px;
+}
+.cpr-count {
+  font-size:72px; font-weight:900; line-height:1;
+  font-variant-numeric:tabular-nums; color:var(--white);
+  transition:color 0.1s;
+}
+.cpr-count.flash { color:var(--red); }
+.cpr-of { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+
+.cpr-phase {
+  margin-top:20px; text-align:center;
+}
+.cpr-phase-label {
+  font-size:28px; font-weight:900; letter-spacing:2px;
+  text-transform:uppercase; color:var(--text);
+  transition:opacity 0.2s;
+}
+.cpr-phase-label.breathe-phase { color:#60A5FA; }
+.cpr-depth {
+  font-size:12px; color:var(--muted); margin-top:6px;
+}
+
+.cpr-instruction {
+  margin-top:14px; font-size:13px; color:var(--muted);
+  text-align:center; line-height:1.6; max-width:280px; padding:0 20px;
+}
+
+.cpr-btns {
+  width:100%; padding:16px 20px 30px;
+  display:flex; flex-direction:column; gap:10px; flex-shrink:0;
+}
+.btn-breathe-done {
+  width:100%; background:#3B82F6; color:white; border:none;
+  border-radius:12px; padding:18px; font-size:16px; font-weight:800;
+  cursor:pointer; font-family:var(--font); display:none;
+  box-shadow:0 4px 16px rgba(59,130,246,0.3);
+}
+.btn-breathe-done:active { background:#2563EB; }
+.btn-cpr-stop {
+  width:100%; background:transparent; color:var(--muted);
+  border:1px solid var(--border2); border-radius:12px;
+  padding:14px; font-size:14px; font-weight:700;
+  cursor:pointer; font-family:var(--font);
+}
+.btn-cpr-stop:active { background:var(--s2); }
+
+/* ══ DONE SCREEN ══ */
+.done-body {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:24px; text-align:center; gap:16px;
+}
+.done-icon { font-size:56px; }
+.done-title { font-size:22px; font-weight:900; color:var(--green); }
+.done-text  { font-size:14px; color:var(--muted); line-height:1.7; max-width:300px; }
+.btn-home-done {
+  background:var(--s2); color:var(--text); border:1px solid var(--border2);
+  border-radius:12px; padding:14px 32px; font-size:15px; font-weight:700;
+  cursor:pointer; font-family:var(--font); margin-top:8px;
+}
+
+/* ══ NOTRUF MODAL ══ */
+.modal-overlay {
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85);
+  z-index:500; align-items:flex-end; justify-content:center; padding:16px;
+}
+.modal-overlay.show { display:flex; }
+.modal {
+  background:var(--s1); border:1px solid var(--border2);
+  border-radius:20px; padding:24px 20px; width:100%; max-width:400px;
+  text-align:center;
+}
+.modal h3 { font-size:20px; font-weight:900; margin-bottom:8px; }
+.modal-sub { font-size:13px; color:var(--muted); margin-bottom:20px; line-height:1.6; }
+.modal-nums { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
+.num-call {
+  background:var(--red); color:white; border:none; border-radius:12px;
+  padding:16px 24px; font-size:24px; font-weight:900; cursor:pointer;
+  font-family:var(--font); font-variant-numeric:tabular-nums;
+  box-shadow:0 0 20px var(--red-glow);
+}
+.num-call.sec {
+  background:var(--s2); color:var(--text); font-size:18px;
+  box-shadow:none; border:1px solid var(--border2);
+}
+.num-call:active { opacity:0.85; }
+.modal-sip { font-size:10px; color:var(--muted); margin-bottom:16px; letter-spacing:0.5px; }
+.modal-close {
+  width:100%; background:transparent; color:var(--muted); border:1px solid var(--border2);
+  border-radius:10px; padding:12px; font-size:14px; cursor:pointer; font-family:var(--font);
+}
+
+/* ══ TOAST ══ */
+.toast {
+  position:fixed; bottom:24px; left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--s3); border:1px solid rgba(34,211,238,0.3);
+  color:#22D3EE; border-radius:30px; padding:10px 20px;
+  font-size:13px; font-weight:600;
+  box-shadow:0 4px 20px rgba(34,211,238,0.2);
+  transition:transform 0.3s cubic-bezier(.34,1.56,.64,1);
+  z-index:400; white-space:nowrap; pointer-events:none;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* ══ OFFLINE PILL ══ */
+.offline-pill {
+  position:fixed; bottom:16px; right:14px;
+  background:var(--s2); border:1px solid var(--border2); border-radius:20px;
+  padding:5px 10px; font-size:9px; font-weight:700; letter-spacing:2px;
+  color:var(--green); text-transform:uppercase; z-index:50;
+  display:flex; align-items:center; gap:5px;
+}
+.op-dot { width:6px; height:6px; background:var(--green); border-radius:50%; animation:blink 2s infinite; }
+
+@media(min-width:600px) { body { max-width:500px; margin:0 auto; } }
+@media(max-width:350px) { .symptom-grid { grid-template-columns:1fr; } .q-text { font-size:19px; } }
+</style>
+</head>
+<body>
+
+<!-- ══ SPLASH ══ -->
+<div class="screen show" id="splash" onclick="startApp()">
+  <div class="splash-cross">+</div>
+  <div class="splash-title">Erste Hilfe</div>
+  <div class="splash-sub">Notfall-Navigator · Schritt für Schritt</div>
+  <div class="splash-tap">TIPPEN ZUM STARTEN</div>
+</div>
+
+<!-- ══ HOME ══ -->
+<div class="screen" id="home">
+  <div class="home-header">
+    <div class="home-badge">
+      <div class="badge-dot"></div>
+      <div class="badge-txt">Notfall-Navigator</div>
+    </div>
+    <div class="home-title">Was siehst du?</div>
+    <div class="home-sub">Tippe auf das, was du beobachtest – keine Diagnose nötig</div>
+  </div>
+  <div class="notruf-strip" onclick="showNotruf()">
+    <div class="badge-dot"></div>
+    <div class="notruf-strip-txt"><strong>Notruf absetzen</strong> – Sofortige Lebensgefahr</div>
+    <div class="notruf-strip-num">112</div>
+  </div>
+  <div class="scroll">
+    <div class="section-label">SICHTBARE SYMPTOME</div>
+    <div class="symptom-grid" id="symptom-grid"></div>
+  </div>
+</div>
+
+<!-- ══ BABY SUB ══ -->
+<div class="screen" id="baby-screen">
+  <div class="topbar">
+    <div class="btn-back" onclick="showScreen('home')">←</div>
+    <div class="topbar-info">
+      <div class="topbar-title">👶 Baby / Kind</div>
+      <div class="topbar-sub">Was beobachtest du?</div>
+    </div>
+    <button class="notruf-btn" onclick="showNotruf()">112</button>
+  </div>
+  <div class="scroll">
+    <div class="section-label">SYMPTOM AUSWÄHLEN</div>
+    <div class="baby-grid" id="baby-grid"></div>
+  </div>
+</div>
+
+<!-- ══ TRIAGE ══ -->
+<div class="screen" id="triage">
+  <div class="topbar">
+    <div class="btn-back" id="triage-back" onclick="triageBack()">←</div>
+    <div class="topbar-info">
+      <div class="topbar-title" id="triage-title"></div>
+      <div class="topbar-sub" id="triage-qnum"></div>
+    </div>
+    <button class="notruf-btn" onclick="showNotruf()">112</button>
+  </div>
+  <div class="triage-body" id="triage-body">
+    <div class="triage-q-wrap">
+      <div class="q-badge" id="q-badge">FRAGE</div>
+      <div class="q-text"  id="q-text"></div>
+      <div class="q-sub"   id="q-sub"></div>
+      <div class="q-warn"  id="q-warn" style="display:none"></div>
+    </div>
+    <div>
+      <div class="triage-btns" id="triage-btns"></div>
+      <div class="voice-row" id="voice-row">
+        <div class="mic-btn" id="triage-mic" onclick="listenYesNo()">🎙️</div>
+        <div class="mic-label">Spreche „Ja" oder „Nein"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PROTOCOL ══ -->
+<div class="screen" id="proto">
+  <div class="topbar">
+    <div class="btn-back" onclick="protoBack()">←</div>
+    <div class="topbar-info">
+      <div class="topbar-title" id="proto-title"></div>
+      <div class="topbar-sub" id="proto-sub"></div>
+    </div>
+    <button class="notruf-btn" onclick="showNotruf()">112</button>
+  </div>
+  <div class="proto-progress"><div class="proto-progress-fill" id="proto-fill"></div></div>
+  <div class="proto-prog-label" id="proto-prog-lbl"></div>
+  <div class="scroll"><div class="proto-steps" id="proto-steps"></div></div>
+</div>
+
+<!-- ══ CPR SCREEN ══ -->
+<div class="screen" id="cpr-screen">
+  <div class="cpr-topbar">
+    <div class="btn-back" onclick="stopCPR()">←</div>
+    <div class="cpr-mode-label" id="cpr-mode-label">HERZDRUCKMASSAGE</div>
+    <button class="notruf-btn" onclick="showNotruf()">112</button>
+  </div>
+  <div class="cpr-main">
+    <div class="cpr-arc-wrap">
+      <svg viewBox="0 0 230 230" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="115" cy="115" r="100" fill="none" stroke="#1D1F25" stroke-width="10"/>
+        <circle id="cpr-arc" cx="115" cy="115" r="100" fill="none"
+          stroke="#E8192C" stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="628" stroke-dashoffset="628"
+          transform="rotate(-90 115 115)" style="transition:stroke-dashoffset 0.15s ease"/>
+      </svg>
+      <div class="cpr-inner">
+        <div class="cpr-count" id="cpr-count">1</div>
+        <div class="cpr-of"   id="cpr-of">von 30</div>
+      </div>
+    </div>
+    <div class="cpr-phase">
+      <div class="cpr-phase-label" id="cpr-phase-label">DRÜCKEN</div>
+      <div class="cpr-depth"       id="cpr-depth">5–6 cm tief · Arme gestreckt</div>
+    </div>
+    <div class="cpr-instruction" id="cpr-instruction">
+      Handballen auf Brustkorbmitte · Zweite Hand darüber · Vollständig entlasten
+    </div>
+  </div>
+  <div class="cpr-btns">
+    <button class="btn-breathe-done" id="btn-breathe-done" onclick="resumeCompressions()">
+      ✓ Beatmung fertig – weiter drücken
+    </button>
+    <button class="btn-cpr-stop" onclick="stopCPR()">■ Beenden / Rettung übernimmt</button>
+  </div>
+</div>
+
+<!-- ══ DONE ══ -->
+<div class="screen" id="done-screen">
+  <div class="topbar">
+    <div class="btn-back" onclick="showScreen('home')">←</div>
+    <div class="topbar-info"><div class="topbar-title">Abgeschlossen</div></div>
+    <button class="notruf-btn" onclick="showNotruf()">112</button>
+  </div>
+  <div class="done-body">
+    <div class="done-icon">✅</div>
+    <div class="done-title">Erste Hilfe geleistet</div>
+    <div class="done-text">Alle Schritte durchlaufen. Stelle sicher, dass der Rettungsdienst informiert ist und die Person weiter betreut wird.</div>
+    <button class="btn-home-done" onclick="showScreen('home')">← Zurück zur Übersicht</button>
+  </div>
+</div>
+
+<!-- ══ NOTRUF MODAL ══ -->
+<div class="modal-overlay" id="notruf-modal" onclick="if(event.target===this)closeNotruf()">
+  <div class="modal">
+    <h3>🚨 Notruf</h3>
+    <div class="modal-sub">Bei Lebensgefahr sofort rufen.<br>Nenne: <strong>Was · Wo · Wie viele · Warte</strong> auf Rückfragen</div>
+    <div class="modal-nums">
+      <button class="num-call" onclick="call('112')">112</button>
+      <button class="num-call sec" onclick="call('110')">110</button>
+      <button class="num-call sec" onclick="call('19222')">19222</button>
+    </div>
+    <div class="modal-sip">112 RETTUNG  ·  110 POLIZEI  ·  19222 TRANSPORT</div>
+    <button class="modal-close" onclick="closeNotruf()">Schließen</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="offline-pill"><div class="op-dot"></div>OFFLINE</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════════════════
+
+const SYMPTOMS = [
+  { id:'no-response', icon:'😶', label:'Reagiert nicht', desc:'Keine Reaktion auf Ansprechen oder Berühren', sev:'crit', sev_label:'LEBENSBEDROHLICH' },
+  { id:'bleeding',    icon:'🩸', label:'Blutet stark',    desc:'Sichtbar viel Blut, nicht selbst stillend',  sev:'crit', sev_label:'KRITISCH' },
+  { id:'choking',     icon:'🫁', label:'Würgt / Erstickung', desc:'Greift zum Hals, kann nicht sprechen', sev:'crit', sev_label:'SOFORT' },
+  { id:'breathing',   icon:'💨', label:'Atmet schwer',    desc:'Schwere, keuchende oder sehr schnelle Atmung', sev:'high', sev_label:'DRINGEND' },
+  { id:'seizure',     icon:'⚡', label:'Zuckungen / Krampf', desc:'Unkontrollierte Körperbewegungen',       sev:'high', sev_label:'DRINGEND' },
+  { id:'burn',        icon:'🔥', label:'Verbrennung',     desc:'Haut durch Hitze oder Wasser verbrannt',   sev:'high', sev_label:'DRINGEND' },
+  { id:'poison',      icon:'☠️', label:'Gift geschluckt', desc:'Chemikalie, Medikament, Pflanze',          sev:'high', sev_label:'DRINGEND' },
+  { id:'injury',      icon:'🦴', label:'Sturz / Verletzung', desc:'Möglicher Bruch, starker Schmerz',      sev:'med',  sev_label:'ALLGEMEIN' },
+  { id:'baby',        icon:'👶', label:'Baby / Kind',     desc:'Kind unter ca. 8 Jahren betroffen',        sev:'baby', sev_label:'KINDER-MODUS' },
+];
+
+const BABY_SYMS = [
+  { id:'baby-no-response', icon:'😶', label:'Reagiert nicht / atmet nicht', desc:'Baby/Kind zeigt keine Reaktion, schlaff' },
+  { id:'baby-choking',     icon:'🍼', label:'Hat etwas verschluckt / würgt', desc:'Atemnot, Würgen, blaue Lippen' },
+  { id:'baby-seizure',     icon:'⚡', label:'Zuckungen / Krampf',            desc:'Zuckende Bewegungen, Bewusstlosigkeit' },
+  { id:'baby-poison',      icon:'🧴', label:'Chemikalie / Gift geschluckt',  desc:'Reinigungsmittel, Medikament, Pflanze' },
+  { id:'baby-burn',        icon:'💧', label:'Verbrüht / verbrannt',          desc:'Heißes Wasser, Essen oder Oberfläche' },
+];
+
+// Triage: questions for each symptom
+// yes/no can be: { next: 'qId' } or { protocol: 'protoId' }
+// Custom button labels possible with yesLabel / noLabel
+const TRIAGES = {
+  'no-response': [
+    { id:'q1',
+      q: 'Schüttle fest die Schulter und rufe laut:\n„Können Sie mich hören?"',
+      sub: 'Öffnet die Person die Augen oder bewegt sie sich irgendwie?',
+      speak: 'Schüttle fest die Schulter der Person und rufe laut: Können Sie mich hören? Öffnet sie die Augen oder bewegt sie sich?',
+      yes: { next:'q1b' }, no: { next:'q2' }
+    },
+    { id:'q1b',
+      q: 'Atmet die Person regelmäßig?',
+      sub: 'Gleichmäßige Atemzüge – kein unregelmäßiges Schnappen',
+      speak: 'Atmet die Person regelmäßig? Gleichmäßige Atemzüge, kein Schnappen oder Röcheln?',
+      yes: { protocol:'conscious_monitor' }, no: { protocol:'unconscious_breathing' }
+    },
+    { id:'q2',
+      q: 'Halte deine Wange über Mund und Nase –\nspürst du Luftzug oder siehst du die Brust sich heben?',
+      sub: null,
+      speak: 'Halte deine Wange nahe an Mund und Nase der Person. Spürst du Luftzug? Siehst du die Brust sich heben?',
+      warn: '⚠️ Unregelmäßiges Schnappen nach Luft = KEINE normale Atmung → gilt als Herzstillstand!',
+      yes: { protocol:'unconscious_breathing' }, no: { protocol:'cpr_adult' }
+    }
+  ],
+  'bleeding': [
+    { id:'q1',
+      q: 'Ist die Wunde am Hals, Bauch, Brust\noder handelt es sich um eine Stichverletzung?',
+      speak: 'Ist die Wunde am Hals, Bauch oder Brust? Oder ist es eine Stichverletzung?',
+      yes: { protocol:'bleeding_severe' }, no: { next:'q2' }
+    },
+    { id:'q2',
+      q: 'Drückst du fest auf die Wunde –\nlässt die Blutung spürbar nach?',
+      speak: 'Drücke fest auf die Wunde. Lässt die Blutung spürbar nach?',
+      yes: { protocol:'bleeding_manageable' }, no: { protocol:'bleeding_severe' }
+    }
+  ],
+  'choking': [
+    { id:'q1',
+      q: 'Kann die Person noch husten,\nsprechen oder schreien?',
+      sub: 'Auch wenn es schwach oder mit Mühe ist',
+      speak: 'Kann die Person noch husten, sprechen oder schreien – auch schwach?',
+      yes: { protocol:'choking_mild' }, no: { next:'q2' }
+    },
+    { id:'q2',
+      q: 'Ist die Person noch wach\nund steht oder sitzt sie aufrecht?',
+      speak: 'Ist die Person noch wach und aufrecht?',
+      yes: { protocol:'choking_adult' }, no: { protocol:'choking_unconscious' }
+    }
+  ],
+  'breathing': [
+    { id:'q1',
+      q: 'Sind die Lippen oder Fingernägel\nbläulich oder grau verfärbt?',
+      speak: 'Schau auf die Lippen und Fingernägel. Sind sie bläulich oder grau verfärbt?',
+      yes: { protocol:'breathing_critical' }, no: { next:'q2' }
+    },
+    { id:'q2',
+      q: 'Hat die Person ein Asthma-Spray\noder einen Inhalator dabei?',
+      speak: 'Hat die Person ein Asthma-Spray oder einen Inhalator bei sich?',
+      yes: { protocol:'asthma' }, no: { protocol:'breathing_general' }
+    }
+  ],
+  'seizure': [
+    { id:'q1',
+      q: 'Ist die betroffene Person\nein Kind unter ca. 8 Jahren?',
+      speak: 'Ist die betroffene Person ein Kind unter 8 Jahren?',
+      yesLabel:'Ja – Kind', noLabel:'Nein – Erwachsen',
+      yes: { protocol:'febrile_seizure' }, no: { next:'q2' }
+    },
+    { id:'q2',
+      q: 'Dauert der Krampf bereits\nlänger als 5 Minuten?',
+      speak: 'Dauert der Krampf bereits länger als 5 Minuten?',
+      yes: { protocol:'seizure_prolonged' }, no: { protocol:'seizure_standard' }
+    }
+  ],
+  'burn': [
+    { id:'q1',
+      q: 'Ist die Haut weiß, grau oder schwarz/verkohlt?\nOder ist kein Schmerz mehr spürbar?',
+      speak: 'Ist die verbrannte Haut weiß, grau oder schwarz? Oder ist kein Schmerz mehr spürbar?',
+      warn: '⚠️ Weißliche oder schwarze Haut ohne Schmerz = schwere Verbrennung (3. Grad)',
+      yes: { protocol:'burn_severe' }, no: { next:'q2' }
+    },
+    { id:'q2',
+      q: 'Ist der betroffene Bereich\ngrößer als eine Handflche?',
+      speak: 'Ist der verbrannte Bereich größer als eine Handflche?',
+      yes: { protocol:'burn_large' }, no: { protocol:'burn_minor' }
+    }
+  ],
+  'poison': [
+    { id:'q1',
+      q: 'Ist die Person wach,\nansprechbar und atmet sie normal?',
+      speak: 'Ist die Person wach, ansprechbar und atmet sie normal?',
+      yes: { protocol:'poison_conscious' }, no: { protocol:'poison_unconscious' }
+    }
+  ],
+  'injury': [
+    { id:'q1',
+      q: 'Klagt die Person über Nackenschmerzen?\nOder Taubheitsgefühl in Armen oder Beinen?',
+      speak: 'Klagt die Person über Nackenschmerzen oder Taubheitsgefühl in Armen oder Beinen?',
+      warn: '⚠️ Nackenschmerzen nach Sturz → Person NICHT bewegen!',
+      yes: { protocol:'spine_injury' }, no: { protocol:'fracture' }
+    }
+  ],
+  'baby-no-response': [
+    { id:'q1',
+      q: 'Reize die Fußsohle kräftig –\nreagiert das Baby (Schreien, Zucken)?',
+      speak: 'Reize die Fußsohle des Babys kräftig. Reagiert es?',
+      warn: '⚠️ Säugling NIEMALS schütteln! Das ist lebensgefährlich.',
+      yes: { protocol:'baby_responsive' }, no: { next:'q2' }
+    },
+    { id:'q2',
+      q: 'Siehst du Atembewegungen?\nHebt sich die Brust des Babys regelmäßig?',
+      speak: 'Siehst du Atembewegungen? Hebt sich die Brust des Babys regelmäßig?',
+      yes: { protocol:'baby_unconscious_breathing' }, no: { protocol:'cpr_baby' }
+    }
+  ],
+  'baby-choking': [
+    { id:'q1',
+      q: 'Kann das Baby / Kind noch\nschreien oder husten?',
+      speak: 'Kann das Baby oder Kind noch schreien oder husten?',
+      yes: { protocol:'baby_choking_mild' }, no: { protocol:'baby_choking_severe' }
+    }
+  ],
+  'baby-seizure': [
+    { id:'q1',
+      q: 'Dauert der Krampf bereits\nlänger als 5 Minuten?',
+      speak: 'Dauert der Krampf beim Kind länger als 5 Minuten?',
+      yes: { protocol:'febrile_seizure_severe' }, no: { protocol:'febrile_seizure' }
+    }
+  ],
+  'baby-poison': [
+    { id:'q1',
+      q: 'Ist das Kind wach\nund ansprechbar?',
+      speak: 'Ist das Kind noch wach und ansprechbar?',
+      yes: { protocol:'baby_poison_conscious' }, no: { protocol:'poison_unconscious' }
+    }
+  ],
+  'baby-burn': [
+    { id:'q1',
+      q: 'Ist die Verbrühung durch heißes Wasser\noder heißes Essen entstanden?',
+      speak: 'Ist die Verbrühung durch heißes Wasser oder Essen entstanden?',
+      yes: { protocol:'baby_burn' }, no: { protocol:'baby_burn' }
+    }
+  ],
+};
+
+// ── PROTOCOLS ──────────────────────────────────────────
+// step.type: undefined=normal | 'cpr'=launch CPR screen | 'loop'=repeat from step
+const PROTOCOLS = {
+
+  cpr_adult: {
+    title:'Herzdruckmassage', icon:'❤️', sub:'Sofort starten · 112 rufen', isBaby:false,
+    steps:[
+      { name:'Eigensicherung + 112 rufen',
+        short:'Kurz Umgebung prüfen, dann Notruf',
+        instruction:'Schaue kurz um dich: <strong>Besteht Gefahr?</strong> (Strom, Gas, Verkehr). Wenn sicher: Ruf <strong>sofort 112</strong> oder weise eine zweite Person direkt an: <em>„Sie da – rufen Sie 112!"</em>',
+        speak:'Prüfe kurz die Sicherheit. Ruf sofort 112. Oder weise direkt jemanden an: Sie da – rufen Sie 112.',
+      },
+      { name:'Person flachlegen + positionieren',
+        short:'Harte Unterlage · Knie neben Brust',
+        instruction:'Lege die Person <strong>flach auf den Rücken</strong> auf den Boden (harte Fläche). Knie neben ihrer Brust. Entferne nötigenfalls das Oberteil.',
+        speak:'Lege die Person flach auf den Rücken auf den Boden. Knie neben ihrer Brust.',
+      },
+      { name:'Herzdruckmassage',
+        short:'30 Drücke · 5–6 cm tief · 100/min',
+        instruction:'Lege deinen <strong>Handballen auf die Mitte der Brust</strong> (unteres Drittel des Brustbeins). Zweite Hand darüber, Finger verschränkt. Arme gestreckt. <strong>30 Mal drücken.</strong>',
+        speak:'Handballen auf die Mitte der Brust. Zweite Hand darüber, Finger verschränkt, Arme strecken. Jetzt 30 Mal drücken.',
+        warn:'Vollständige Entlastung nach jedem Druck! Hände bleiben auf der Brust.',
+        type:'cpr'
+      },
+      { name:'2× Beatmung',
+        short:'Kopf überstrecken · Nase zu · Einblasen',
+        instruction:'<strong>Kopf überstrecken:</strong> Hand auf Stirn, Kinn mit 2 Fingern anheben. Nase zuhalten. Mund dicht über Mund der Person. <strong>1 Sekunde einblasen</strong> bis Brust sich hebt. 2× wiederholen.',
+        speak:'Kopf überstrecken. Nase zuhalten. 2 Mal einblasen bis die Brust sich hebt.',
+        tip:'Nicht sicher mit Beatmung? → Nur Herzdruckmassage weitermachen ist viel besser als aufhören!'
+      },
+      { name:'Zyklus wiederholen',
+        short:'30 Drücken : 2 Beatmen – nicht aufhören',
+        instruction:'Weiter mit: <strong>30 Drücken</strong> dann <strong>2 Beatmungen.</strong><br><br>Nicht aufhören bis:<br>• Rettungsdienst übernimmt<br>• Person atmet wieder normal<br>• Du bist erschöpft → Helfer wechseln!',
+        speak:'Weiter mit dem Wechsel: 30 drücken, 2 beatmen. Nicht aufhören bis die Rettung kommt.',
+        type:'loop', loopTo: 2 // loop back to step index 2 (Herzdruckmassage)
+      }
+    ]
+  },
+
+  cpr_baby: {
+    title:'Säuglings-CPR', icon:'👶', sub:'Andere Technik als Erwachsene!', isBaby:true,
+    steps:[
+      { name:'Eigensicherung + 112 + Lage',
+        short:'Auf harte Unterlage · Notruf',
+        instruction:'Ruf <strong>sofort 112</strong>. Lege das Baby auf eine <strong>harte, flache Unterlage</strong> (Boden, Tisch).',
+        speak:'Ruf sofort 112. Lege das Baby auf den Boden oder eine harte Fläche.',
+      },
+      { name:'Atemweg öffnen',
+        short:'Kopf LEICHT nach hinten – nicht überstrecken!',
+        instruction:'Lege eine Hand auf die Stirn des Babys und kippe den Kopf <strong>nur leicht</strong> nach hinten. <strong>KEIN starkes Überstrecken</strong> wie bei Erwachsenen – das verengt den Atemweg!',
+        speak:'Kipple den Kopf des Babys nur leicht nach hinten. Nicht stark überstrecken – das ist anders als bei Erwachsenen.',
+        warn:'⚠️ Bei Säuglingen Kopf nur LEICHT kippen! Starkes Überstrecken verengt den Atemweg.'
+      },
+      { name:'5× Beatmung',
+        short:'Mund + Nase gleichzeitig · sanft einblasen',
+        instruction:'Bedecke <strong>Mund UND Nase</strong> des Babys mit deinem Mund. Blase <strong>5× sanft ein</strong> – nur so viel Luft wie in deine Wangen passt. Die Brust soll sich leicht heben.',
+        speak:'Bedecke Mund und Nase des Babys. Blase 5 Mal sanft ein – nur Wangenmenge. Die Brust soll sich leicht heben.',
+        warn:'⚠️ Zu viel Luft schädigt die Lunge! Nur sanft – Wangenmenge.'
+      },
+      { name:'Herzdruckmassage – Säugling',
+        short:'2 Finger · 4 cm tief · 100–120/min',
+        instruction:'Lege <strong>2 Finger</strong> (Zeige- und Mittelfinger) auf die <strong>Mitte des Brustkorbs</strong>, eine Fingerbreite unter der Nippellinie. Drücke <strong>30 Mal</strong>, ca. 4 cm tief.',
+        speak:'Zwei Finger auf die Mitte des Brustkorbs, eine Fingerbreite unter der Nippellinie. 30 Mal drücken, 4 Zentimeter tief.',
+        warn:'Vollständige Entlastung nach jedem Druck!',
+        type:'cpr'
+      },
+      { name:'2× Beatmung (Säugling)',
+        short:'Mund + Nase · sanft · Brust hebt sich',
+        instruction:'Mund über <strong>Mund und Nase</strong> des Babys. 2× sanft einblasen (Wangenmenge).',
+        speak:'2 Mal sanft in Mund und Nase einblasen.',
+      },
+      { name:'Zyklus wiederholen',
+        short:'30 Drücken : 2 Beatmen – nicht aufhören',
+        instruction:'Weiter: <strong>30 Drücken : 2 Beatmen</strong>. Rettung bestätigen, Helfer abwechseln.',
+        speak:'Weiter mit 30 drücken, 2 beatmen. Nicht aufhören bis die Rettung kommt.',
+        type:'loop', loopTo: 3
+      }
+    ]
+  },
+
+  unconscious_breathing: {
+    title:'Bewusstlos – atmet', icon:'😴', sub:'Stabile Seitenlage',
+    steps:[
+      { name:'112 rufen',
+        short:'Sofort Notruf',
+        instruction:'Ruf <strong>sofort 112</strong>. Sage: <em>„Person ist bewusstlos, atmet aber."</em>',
+        speak:'Ruf sofort 112 und sage: Person ist bewusstlos, atmet aber.',
+      },
+      { name:'Stabile Seitenlage',
+        short:'Atemwege dauerhaft freihalten',
+        instruction:'<strong>Schritte:</strong><br>1. Knie neben der Person<br>2. Nahen Arm seitlich wegstrecken<br>3. Fernen Arm über die Brust legen – Hand unter die Wange<br>4. Fernes Knie hochstellen<br>5. Person sanft zur Seite rollen<br>6. Oberes Knie im rechten Winkel stabilisieren<br>7. Kopf leicht zurückstrecken, Mund zeigt nach unten',
+        speak:'Bringe die Person in die stabile Seitenlage. Knie neben ihr. Nahen Arm wegstrecken. Fernen Arm über die Brust, Hand unter die Wange. Fernes Knie hochstellen und sanft zur Seite rollen.',
+        tip:'Hört die Atmung auf → sofort CPR starten!'
+      },
+      { name:'Atmung überwachen',
+        short:'Alle 1–2 Minuten prüfen',
+        instruction:'Überprüfe die Atmung <strong>alle 1–2 Minuten</strong>: Siehst du Brustbewegungen? Spürst du Luftzug?<br><br>Hört die Atmung auf → <strong>sofort CPR</strong>.',
+        speak:'Überwache die Atmung alle 2 Minuten. Hält die Atmung auf: sofort CPR starten.',
+        warn:'Person niemals alleine lassen!'
+      }
+    ]
+  },
+
+  conscious_monitor: {
+    title:'Ansprechbar – beobachten', icon:'👁️', sub:'Überwachen + 112',
+    steps:[
+      { name:'Notruf 112 vorbereiten',
+        short:'Verschlechterung → sofort anrufen',
+        instruction:'Ruf 112 wenn: Person wird verwirrt, atmet schwer, verliert Bewusstsein oder klagt über Brustschmerzen.',
+        speak:'Ruf 112 wenn sich die Situation verschlechtert: Verwirrtheit, Atemnot, Bewusstlosigkeit oder Brustschmerzen.',
+      },
+      { name:'Bequeme Position',
+        short:'So hinlegen/setzen wie angenehm',
+        instruction:'Bringe die Person in die <strong>bequemste Position</strong>. Keine engen Kleidungsstücke. Warm halten. Beruhigen.',
+        speak:'Bringe die Person in die bequemste Position. Lockere enge Kleidung und halte sie warm.',
+      },
+      { name:'Laufend beobachten',
+        short:'Bewusstsein und Atmung prüfen',
+        instruction:'Prüfe regelmäßig:<br>• Spricht die Person noch klar?<br>• Atmet sie normal?<br>• Wirkt sie zunehmend schläfrig?<br><br>Verschlechterung → <strong>sofort 112</strong>.',
+        speak:'Beobachte die Person laufend: Spricht sie noch klar? Atmet sie normal? Rufe sofort 112 bei Verschlechterung.',
+      }
+    ]
+  },
+
+  bleeding_manageable: {
+    title:'Blutung stillen', icon:'🩸', sub:'Direkter Druck',
+    steps:[
+      { name:'Eigenschutz',
+        short:'Handschuhe wenn verfügbar',
+        instruction:'Ziehe <strong>Einmalhandschuhe</strong> an wenn vorhanden. Notfalls Plastiktüte über die Hände. Ohne Handschuhe helfen ist besser als nicht helfen.',
+        speak:'Schütze dich wenn möglich mit Handschuhen. Ohne Handschuhe helfen ist besser als nicht helfen.',
+      },
+      { name:'Direkter Druck',
+        short:'Fest drücken · 10 Minuten · nicht nachlassen',
+        instruction:'Lege ein <strong>sauberes Tuch oder Verbandmaterial</strong> direkt auf die Wunde. Drücke <strong>fest mit beiden Händen</strong>. Mind. <strong>10 Minuten Druck halten</strong> – nicht nachschauen!',
+        speak:'Lege ein sauberes Tuch auf die Wunde und drücke fest mit beiden Händen. Halte den Druck mindestens 10 Minuten. Nicht zwischendurch nachschauen.',
+        warn:'Tränkt der Verband durch → NEUES Material DRAUF legen. Altes NIEMALS entfernen!'
+      },
+      { name:'Druckverband fixieren',
+        short:'Mit Binde fest umwickeln',
+        instruction:'Halte das Druckpolster fest und umwickle es mit einer <strong>Binde</strong>. Fester als ein normaler Verband. Durchblutung unterhalb prüfen (Finger/Zehen noch warm?).',
+        speak:'Fixiere den Druckverband mit einer Binde. Wickle fest. Prüfe die Durchblutung unterhalb der Wunde.',
+      },
+      { name:'Schocklage + 112',
+        short:'Beine 30 cm hoch · warm halten',
+        instruction:'Lege die Person hin, Beine ca. <strong>30 cm erhöht</strong> (außer bei Kopf-, Brust-, Bauchverletzung). Warm halten, beruhigen. <strong>112 rufen</strong> wenn nicht bereits geschehen.',
+        speak:'Beine um 30 Zentimeter erhöhen. Warm halten und beruhigen. 112 rufen wenn noch nicht geschehen.',
+      }
+    ]
+  },
+
+  bleeding_severe: {
+    title:'Starke Blutung – Notfall', icon:'🩸', sub:'Sofort 112 · Maximaldruck',
+    steps:[
+      { name:'SOFORT 112 rufen',
+        short:'Lebensgefahr!',
+        instruction:'Ruf <strong>sofort 112</strong>. Sage: <em>„Starke Blutung – Lebensgefahr."</em> Halte den Notruf wenn möglich offen.',
+        speak:'Ruf sofort 112 und sage: Starke Blutung, Lebensgefahr.',
+        warn:'⚠️ Lebensgefährliche Blutungen können in Minuten tödlich sein!'
+      },
+      { name:'Maximaldruck auf Wunde',
+        short:'Beide Hände · so fest wie möglich',
+        instruction:'Lege <strong>alles Verfügbare</strong> auf die Wunde (Jacke, Tuch, Kleidung). Drücke mit <strong>maximaler Kraft</strong> – es darf wehtun. Nicht loslassen.',
+        speak:'Lege alles Verfügbare auf die Wunde und drücke so fest du kannst. Nicht loslassen.',
+        warn:'Tränkt Material durch → drauf legen, nicht entfernen!'
+      },
+      { name:'Person warm und ruhig halten',
+        short:'Schockvermeidung',
+        instruction:'Lege die Person hin. Beine erhöht wenn möglich. <strong>Warm halten</strong> (Jacke, Decke). Beruhigen. Nicht alleine lassen.',
+        speak:'Person hinlegen, warm halten und beruhigen. Nicht alleine lassen.',
+      }
+    ]
+  },
+
+  choking_mild: {
+    title:'Erstickung – mild', icon:'🫁', sub:'Husten fördern',
+    steps:[
+      { name:'Kräftig husten lassen',
+        short:'Nicht eingreifen – Husten ist effektiv',
+        instruction:'Fordere die Person auf, <strong>so kräftig wie möglich zu husten</strong>. Husten ist der effektivste Weg, einen Fremdkörper zu lösen. Nicht auf den Rücken klopfen wenn Person noch husten kann!',
+        speak:'Fordere die Person auf so kräftig wie möglich zu husten. Nicht eingreifen solange sie noch husten kann.',
+      },
+      { name:'Beobachten',
+        short:'Wird es besser oder schlechter?',
+        instruction:'Beobachte: Wird die Atmung freier? Kann die Person klarer sprechen?<br><br>Kann sie <strong>nicht mehr husten</strong> oder sprechen → sofort Rückenschläge starten!',
+        speak:'Beobachte ob die Atmung freier wird. Kann die Person nicht mehr husten: sofort zu den Rückenschlägen übergehen.',
+        tip:'Löst sich der Fremdkörper → Arzt aufsuchen zur Kontrolle.'
+      }
+    ]
+  },
+
+  choking_adult: {
+    title:'Erstickung – schwer', icon:'🫁', sub:'Rückenschläge + Heimlich',
+    steps:[
+      { name:'5 Rückenschläge',
+        short:'Person nach vorne beugen · Handballen',
+        instruction:'Beuge die Person nach vorne – <strong>Kopf tiefer als die Brust</strong>. Schlage <strong>5 Mal kräftig</strong> mit dem Handballen zwischen die Schulterblätter. Nach jedem Schlag Mund prüfen.',
+        speak:'Beuge die Person nach vorne, Kopf tiefer als die Brust. Schlage 5 Mal kräftig zwischen die Schulterblätter. Nach jedem Schlag Mund kontrollieren.',
+      },
+      { name:'5 Heimlich-Griffe',
+        short:'Hinter Person · Faust Oberbauch',
+        instruction:'Stelle dich <strong>hinter</strong> die Person. Lege eine <strong>Faust zwischen Bauchnabel und Brustbein</strong>. Andere Hand darüber. <strong>5 kräftige Züge nach innen-oben</strong>.',
+        speak:'Stelle dich hinter die Person. Faust zwischen Bauchnabel und Brustbein. Andere Hand drüber. 5 kräftige Züge nach innen und oben.',
+        warn:'⚠️ Heimlich NICHT bei Schwangeren oder Säuglingen!'
+      },
+      { name:'Abwechseln bis Erfolg oder 112',
+        short:'5 Rücken → 5 Heimlich → wiederholen',
+        instruction:'Wechsle ab: <strong>5 Rückenschläge → 5 Heimlich-Griffe</strong>. Wird die Person bewusstlos → <strong>sofort 112</strong> und CPR starten.',
+        speak:'Wechsle ab: 5 Rückenschläge, dann 5 Heimlich-Griffe. Wird die Person bewusstlos: sofort 112 und CPR.',
+      }
+    ]
+  },
+
+  choking_unconscious: {
+    title:'Erstickung – bewusstlos', icon:'🫁', sub:'CPR mit Atemwegskontrolle',
+    steps:[
+      { name:'112 sofort + CPR',
+        short:'Vorsichtig hinlegen · Notruf · CPR',
+        instruction:'Lege die Person <strong>vorsichtig auf den Boden</strong>. Ruf sofort <strong>112</strong>. Starte <strong>CPR</strong> (30 Drücke).',
+        speak:'Lege die Person vorsichtig auf den Boden. 112 rufen. CPR starten.',
+        type:'cpr'
+      },
+      { name:'Vor jeder Beatmung: Mund prüfen',
+        short:'Sichtbares entfernen – nie blind greifen',
+        instruction:'Schaue vor jedem Einblasen kurz in den Mund. <strong>Sichtbaren Fremdkörper vorsichtig herausnehmen</strong>. Niemals blind in den Mund greifen!',
+        speak:'Vor jeder Beatmung kurz in den Mund schauen. Sichtbaren Fremdkörper entfernen. Nie blind in den Mund greifen.',
+      }
+    ]
+  },
+
+  breathing_critical: {
+    title:'Schwere Atemnot – Notfall', icon:'💨', sub:'Sofort 112 · Aufrecht setzen',
+    steps:[
+      { name:'112 sofort rufen',
+        short:'Blaue Lippen = Notfall',
+        instruction:'Ruf <strong>sofort 112</strong>. Sage: <em>„Person atmet schwer, Lippen bläulich."</em>',
+        speak:'Ruf sofort 112. Blaue Lippen oder Fingernägel bedeuten Sauerstoffmangel.',
+        warn:'⚠️ Blaue Lippen = gefährlicher Sauerstoffmangel!'
+      },
+      { name:'Aufrecht setzen',
+        short:'Sitzendes Atmen ist leichter',
+        instruction:'Setze die Person <strong>aufrecht hin</strong> oder lasse sie lehnen. Lockere <strong>enge Kleidung</strong> (Krawatte, Kragen, BH-Verschluss). <strong>Frische Luft</strong> zuführen (Fenster auf).',
+        speak:'Setze die Person aufrecht. Lockere enge Kleidung und sorge für frische Luft.',
+      },
+      { name:'Beruhigen + beobachten',
+        short:'Ruhig bleiben · Atmung beobachten',
+        instruction:'Bleibe <strong>ruhig und spreche beruhigend</strong>. Beobachte Atmung und Bewusstsein. Hört Atmung auf → sofort CPR.',
+        speak:'Bleibe ruhig und rede beruhigend. Beobachte Atmung und Bewusstsein. Hört die Atmung auf: sofort CPR.',
+      }
+    ]
+  },
+
+  asthma: {
+    title:'Asthmaanfall', icon:'💨', sub:'Inhalator + Atemtechnik',
+    steps:[
+      { name:'Inhalator sofort anwenden',
+        short:'2–4 Hübe · tief einatmen',
+        instruction:'Gib der Person ihren <strong>Inhalator (Spray)</strong>. Schütteln, Kappe ab, <strong>2–4 Hübe</strong>, dabei tief und langsam einatmen. 30 Sek. Atem anhalten.',
+        speak:'Gib der Person den Inhalator. Schütteln, Kappe ab, 2 bis 4 Hübe, tief einatmen.',
+      },
+      { name:'Aufrecht sitzen + beruhigen',
+        short:'Aufrecht · nach vorne lehnen',
+        instruction:'Person <strong>aufrecht sitzen</strong>, etwas nach vorne lehnen (Ellbogen auf Knie). Lockere Kleidung. Ruhig atmen: <strong>langsam ausatmen</strong> ist wichtiger als einatmen.',
+        speak:'Aufrecht sitzen, etwas nach vorne lehnen. Ruhig atmen, langsam ausatmen.',
+      },
+      { name:'Keine Besserung → 112',
+        short:'Nach 5–10 Min. ohne Besserung',
+        instruction:'Keine Verbesserung nach <strong>5–10 Minuten</strong> → sofort <strong>112</strong> rufen.',
+        speak:'Keine Besserung nach 5 bis 10 Minuten: sofort 112 rufen.',
+        warn:'⚠️ Bei schwerer Atemnot oder Blaufärbung: sofort 112, nicht warten!'
+      }
+    ]
+  },
+
+  breathing_general: {
+    title:'Atemnot – allgemein', icon:'💨', sub:'Beobachten + positionieren',
+    steps:[
+      { name:'Aufrecht setzen',
+        instruction:'Setze die Person <strong>aufrecht</strong> hin. Lockere enge Kleidung. Frische Luft (Fenster). Beruhigen.',
+        speak:'Person aufrecht setzen, Kleidung lockern, frische Luft.'
+      },
+      { name:'Beobachten',
+        instruction:'Beobachte Bewusstsein und Atmung. Blaue Lippen, Bewusstlosigkeit oder keine Atmung → sofort 112.',
+        speak:'Bewusstsein und Atmung beobachten. Bei Verschlechterung sofort 112 rufen.'
+      }
+    ]
+  },
+
+  seizure_standard: {
+    title:'Krampfanfall', icon:'⚡', sub:'Schützen – nicht festhalten',
+    steps:[
+      { name:'Person schützen',
+        short:'Verletzungen verhindern – NICHT festhalten',
+        instruction:'<strong>Verletzungsquellen entfernen</strong> (Möbel, scharfe Kanten). Kopf <strong>polstern</strong> (Jacke, Kissen). Brille entfernen. <strong>NICHT festhalten. NICHTS in den Mund.</strong>',
+        speak:'Entferne Verletzungsquellen und polstere den Kopf. Niemals festhalten und nichts in den Mund stecken.',
+        warn:'⚠️ NIEMALS etwas zwischen die Zähne! Verletzungsgefahr für Helfer UND Person!'
+      },
+      { name:'Zeit messen',
+        short:'Anfalldauer notieren → Länger als 5 Min. → 112',
+        instruction:'Merke dir die <strong>Uhrzeit des Anfallbeginns</strong>. Dauert er länger als <strong>5 Minuten</strong> → sofort 112.',
+        speak:'Merke die Uhrzeit des Anfallbeginns. Länger als 5 Minuten: sofort 112 rufen.',
+      },
+      { name:'Nach dem Anfall: Seitenlage',
+        short:'Erholungsphase – ruhig betreuen',
+        instruction:'Person ist oft noch schläfrig/verwirrt. In <strong>stabile Seitenlage</strong> bringen. Ruhig und langsam ansprechen. <strong>Immer Arzt aufsuchen</strong> nach dem Anfall.',
+        speak:'Nach dem Anfall in die stabile Seitenlage bringen. Ruhig und langsam ansprechen. Arzt aufsuchen.',
+        tip:'Viele Epileptiker tragen einen Notfallausweis – suche danach.'
+      }
+    ]
+  },
+
+  seizure_prolonged: {
+    title:'Krampf über 5 Minuten', icon:'⚡', sub:'Sofort 112 – Notfall!',
+    steps:[
+      { name:'Sofort 112 rufen',
+        instruction:'Ruf <strong>sofort 112</strong>. Länger als 5 Minuten = medizinischer Notfall.',
+        speak:'Ruf sofort 112. Krampf länger als 5 Minuten ist ein medizinischer Notfall.',
+        warn:'⚠️ Status Epilepticus – lebensbedrohlich!'
+      },
+      { name:'Person schützen',
+        instruction:'Verletzungsquellen weg. Kopf polstern. NICHT festhalten. NICHTS in den Mund.',
+        speak:'Verletzungsquellen entfernen, Kopf polstern, nicht festhalten.'
+      }
+    ]
+  },
+
+  febrile_seizure: {
+    title:'Fieberkrampf', icon:'🌡️', sub:'Kind · 6 Mon.–5 Jahre',
+    steps:[
+      { name:'Kind schützen',
+        short:'Weiche Unterlage · NICHT festhalten',
+        instruction:'Kind auf <strong>weiche Unterlage</strong> legen. Verletzungsquellen entfernen. <strong>NICHT festhalten. NICHTS in den Mund.</strong>',
+        speak:'Kind auf weiche Unterlage legen. Nicht festhalten und nichts in den Mund stecken.',
+        warn:'⚠️ Kind NIEMALS festhalten oder schütteln!'
+      },
+      { name:'Dauer messen',
+        short:'Länger als 5 Min. → 112',
+        instruction:'Uhrzeit des Anfallbeginns merken. Länger als <strong>5 Minuten → sofort 112.</strong> Ersten Fieberkrampf → immer zum Arzt.',
+        speak:'Uhrzeit merken. Länger als 5 Minuten: sofort 112. Erster Fieberkrampf: immer Arzt aufsuchen.',
+      },
+      { name:'Nach dem Krampf: Fieber senken',
+        short:'Seitenlage · kühle Tücher',
+        instruction:'Kind in <strong>Seitenlage</strong>. Kühle feuchte Tücher auf Stirn. <strong>Fieberzäpfchen</strong> (Paracetamol/Ibuprofen, falls vom Arzt verordnet). <strong>KEIN Eisbad.</strong> Immer Arzt aufsuchen.',
+        speak:'Kind in Seitenlage. Kühle Tücher auf die Stirn. Fieberzäpfchen wenn vorhanden. Kein Eiswasser.',
+        tip:'Immer Arzt aufsuchen – auch wenn alles wieder normal scheint.'
+      }
+    ]
+  },
+
+  febrile_seizure_severe: {
+    title:'Kinderkrampf > 5 Min.', icon:'🌡️', sub:'Sofort 112',
+    steps:[
+      { name:'112 sofort',
+        instruction:'Ruf <strong>sofort 112</strong>. Kind schützen (weiche Unterlage, nicht festhalten).',
+        speak:'Sofort 112 rufen. Kind schützen.',
+        warn:'⚠️ Krampf über 5 Minuten beim Kind = Notfall!'
+      }
+    ]
+  },
+
+  burn_minor: {
+    title:'Kleine Verbrennung', icon:'🔥', sub:'Kühlen · Abdecken',
+    steps:[
+      { name:'Kühlen',
+        short:'Lauwarmes Wasser · 15–20°C · 10–20 Min.',
+        instruction:'<strong>Lauwarmes Wasser</strong> (15–20°C) über die Wunde laufen lassen. <strong>10–20 Minuten</strong>. KEIN Eis, kein Eiswasser, keine Butter/Öl/Zahnpasta!',
+        speak:'Mit lauwarmem Wasser kühlen, 10 bis 20 Minuten. Kein Eis, kein Eiswasser.',
+        warn:'⚠️ NIEMALS Eis, Butter, Öl, Zahnpasta oder Mehl!'
+      },
+      { name:'Abdecken',
+        short:'Steril · locker · kein Pflaster auf Wunde',
+        instruction:'Steriles Verbandtuch locker auflegen. <strong>Kein Pflaster direkt auf Wunde</strong>. Keine Watte. Blasen NICHT aufstechen.',
+        speak:'Mit sterilem Verbandtuch locker abdecken. Kein Pflaster direkt auf die Wunde. Blasen nicht aufstechen.',
+      }
+    ]
+  },
+
+  burn_large: {
+    title:'Große Verbrennung', icon:'🔥', sub:'Sofort 112 · Kühlen',
+    steps:[
+      { name:'112 sofort',
+        instruction:'Ruf <strong>sofort 112</strong>.',
+        warn:'⚠️ Große Fläche = Schockgefahr!'
+      },
+      { name:'Kühlen (nur kleine Bereiche)',
+        instruction:'<strong>Nur kleine Bereiche</strong> kühlen – niemals den ganzen Körper! Unterkühlung gefährlicher als Verbrennung. Lauwarmes Wasser 10 Min.',
+        speak:'Nur kleine Bereiche kühlen. Nie den ganzen Körper kühlen, Unterkühlung ist gefährlich.',
+        warn:'⚠️ Großflächiges Kühlen = Unterkühlung = lebensbedrohlich!'
+      },
+      { name:'Abdecken + Warm halten',
+        instruction:'Wunde steril abdecken. Person warm halten. Rettung einweisen.',
+        speak:'Wunde steril abdecken und Person warm halten.'
+      }
+    ]
+  },
+
+  burn_severe: {
+    title:'Schwere Verbrennung – 3. Grad', icon:'🔥', sub:'112 · NICHT kühlen',
+    steps:[
+      { name:'112 sofort',
+        instruction:'Ruf <strong>sofort 112</strong>. 3. Grad = medizinischer Notfall.',
+        warn:'⚠️ Weißliche/schwarze Haut = 3. Grad. KEIN Kühlen großer Flächen!'
+      },
+      { name:'Anhaftende Kleidung LASSEN',
+        instruction:'<strong>Anhaftende Kleidung NICHT entfernen</strong> – kann Haut mit abreißen. Nur lockere Kleidung / Schmuck entfernen.',
+        speak:'Anhaftende Kleidung nicht entfernen. Nur lockere Kleidung entfernen.',
+        warn:'⚠️ Anhaftende Kleidung NIEMALS abreißen!'
+      },
+      { name:'Abdecken + Schockposition',
+        instruction:'Wunde steril locker abdecken. Person hinlegen, Beine leicht erhöht. Warm halten.',
+        speak:'Wunde steril abdecken. Person warm halten und hinlegen.'
+      }
+    ]
+  },
+
+  poison_conscious: {
+    title:'Vergiftung – wach', icon:'☠️', sub:'Giftnotruf ZUERST',
+    steps:[
+      { name:'Giftnotruf anrufen – ZUERST!',
+        short:'Bevor du irgendetwas tust',
+        instruction:'Ruf den <strong>Giftnotruf an bevor du etwas tust</strong>:<br><br>🔴 <strong>030 19240</strong> (Berlin)<br>🔴 <strong>0228 19240</strong> (Bonn)<br>🔴 <strong>0361 730730</strong> (Erfurt)<br><br>Nenne: Was geschluckt, wann, wie viel, Alter + Gewicht der Person.',
+        speak:'Ruf die Giftnotrufzentrale an, bevor du etwas tust. Berlin: 030 19240, Bonn: 0228 19240, Erfurt: 0361 730730.',
+        warn:'⚠️ KEIN Erbrechen einleiten ohne Rücksprache – bei vielen Giften schädlich!'
+      },
+      { name:'Verpackung sichern',
+        instruction:'<strong>Verpackung oder Pflanze aufbewahren</strong> für den Rettungsdienst. Ist etwas auf Haut → Wasser abspülen.',
+        speak:'Verpackung oder Pflanze aufbewahren für die Rettung.',
+      },
+      { name:'Überwachen',
+        instruction:'Bewusstsein und Atmung beobachten. Bewusstlos + atmet → Seitenlage. Atemstillstand → CPR + 112.',
+        speak:'Bewusstsein und Atmung beobachten. Bei Bewusstlosigkeit Seitenlage. Bei Atemstillstand CPR starten.'
+      }
+    ]
+  },
+
+  poison_unconscious: {
+    title:'Vergiftung – bewusstlos', icon:'☠️', sub:'112 sofort · CPR bereit',
+    steps:[
+      { name:'112 sofort + Seitenlage',
+        instruction:'Ruf <strong>sofort 112</strong>. Person atmet → <strong>Seitenlage</strong>. Atmet nicht → CPR.',
+        speak:'Sofort 112. Person atmet: Seitenlage. Atmet nicht: CPR starten.',
+        type: 'cpr'
+      }
+    ]
+  },
+
+  spine_injury: {
+    title:'Wirbelsäulenverletzung', icon:'🦴', sub:'NICHT bewegen – 112',
+    steps:[
+      { name:'Person NICHT bewegen',
+        short:'Ruhig halten bis Rettung kommt',
+        instruction:'<strong>Person NICHT bewegen</strong> – auch nicht umlagern. Kopf ruhig halten. Ruf sofort <strong>112</strong>.',
+        speak:'Person nicht bewegen. Kopf ruhig halten. Sofort 112 rufen.',
+        warn:'⚠️ Falsche Bewegung kann bleibende Lähmung verursachen!'
+      },
+      { name:'Stabilisieren + beruhigen',
+        instruction:'Halte den Kopf mit <strong>beiden Händen seitlich ruhig</strong> (wenn nötig). Beruhigen. Warten bis Rettung kommt.',
+        speak:'Kopf mit beiden Händen seitlich stabilisieren wenn nötig. Beruhigen und warten.',
+      }
+    ]
+  },
+
+  fracture: {
+    title:'Knochenbruch', icon:'🦴', sub:'Ruhigstellen',
+    steps:[
+      { name:'Ruhigstellen',
+        short:'In Fundposition belassen',
+        instruction:'Verletzte Stelle <strong>in der gefundenen Position belassen</strong>. Mit einer improvisierten Schiene fixieren (Brett, Zeitung gerollt). Gelenke ober- und unterhalb mitschienen. Polster zwischen Schiene und Haut.',
+        speak:'Verletzte Stelle in der gefundenen Position belassen. Mit Schiene fixieren. Gelenke ober- und unterhalb mitschienen.',
+      },
+      { name:'Offene Brüche',
+        short:'Steril abdecken · NICHT einrichten',
+        instruction:'Wunde <strong>steril abdecken</strong>. Knochen <strong>NIEMALS</strong> zurückdrücken oder einrichten. <strong>112 rufen.</strong>',
+        speak:'Offene Wunde steril abdecken. Knochen niemals zurückdrücken. 112 rufen.',
+        warn:'⚠️ Knochen NIEMALS einrichten!'
+      }
+    ]
+  },
+
+  baby_responsive: {
+    title:'Baby – ansprechbar', icon:'👶', sub:'Beobachten + Arzt',
+    steps:[
+      { name:'Beruhigen + beobachten',
+        instruction:'Baby <strong>beruhigen</strong>, nicht schütteln. Warm halten. Regelmäßig prüfen ob es atmet und reagiert.',
+        speak:'Baby beruhigen und warm halten. Atmung und Reaktion beobachten.'
+      },
+      { name:'Arzt aufsuchen',
+        instruction:'Suche <strong>immer einen Arzt auf</strong> wenn ein Baby bewusstlos war – auch wenn sich alles normalisiert hat.',
+        speak:'Immer einen Arzt aufsuchen wenn ein Baby bewusstlos war.'
+      }
+    ]
+  },
+
+  baby_unconscious_breathing: {
+    title:'Baby bewusstlos – atmet', icon:'👶', sub:'Seitenlage + 112',
+    steps:[
+      { name:'112 sofort',
+        instruction:'Ruf <strong>sofort 112</strong>. Sage: <em>„Säugling bewusstlos, atmet aber."</em>',
+        speak:'Sofort 112 rufen. Säugling bewusstlos, atmet aber.'
+      },
+      { name:'Seitenlage – Säugling',
+        instruction:'Lege das Baby <strong>in die Seitenlage</strong>. Kopf leicht nach hinten. Mund nach unten. Alle 1–2 Min. Atmung prüfen.',
+        speak:'Baby in Seitenlage bringen. Kopf leicht nach hinten, Mund nach unten. Alle 2 Minuten Atmung prüfen.',
+        warn:'Hört Atmung auf → sofort Baby-CPR!'
+      }
+    ]
+  },
+
+  baby_choking_mild: {
+    title:'Baby verschluckt – mild', icon:'🍼', sub:'Abwarten + beobachten',
+    steps:[
+      { name:'Schreien / Husten zulassen',
+        instruction:'Schreien und Husten ist effektiv. <strong>Nicht eingreifen</strong> solange Baby noch schreien oder husten kann. Beobachten.',
+        speak:'Baby schreien und husten lassen. Nicht eingreifen solange es noch husten kann.'
+      },
+      { name:'Verschlechtert sich → Rückenschläge',
+        instruction:'Kann Baby <strong>nicht mehr husten oder schreien</strong> → sofort zu den Rückenschlägen übergehen.',
+        speak:'Kann das Baby nicht mehr husten oder schreien: sofort Rückenschläge starten.'
+      }
+    ]
+  },
+
+  baby_choking_severe: {
+    title:'Baby verschluckt – Notfall', icon:'🍼', sub:'Keine Heimlich-Griffe!',
+    steps:[
+      { name:'112 rufen',
+        instruction:'Ruf <strong>sofort 112</strong>.',
+        speak:'Sofort 112 rufen.'
+      },
+      { name:'5 Rückenschläge – Säugling',
+        short:'Kopf tiefer als Rumpf',
+        instruction:'Baby <strong>bäuchlings auf deinen Unterarm</strong> legen – Kopf tiefer als Brust. Kopf mit Daumen und Zeigefinger stützen (NICHT Hals abdrücken). <strong>5 kräftige Schläge</strong> mit Handballen zwischen die Schulterblätter. Nach jedem Schlag Mund prüfen.',
+        speak:'Baby bäuchlings auf den Unterarm legen, Kopf tiefer als die Brust. Kopf stützen. 5 kräftige Schläge zwischen die Schulterblätter. Nach jedem Schlag Mund kontrollieren.',
+        warn:'⚠️ Kein Heimlich-Manöver bei Säuglingen – Organe können verletzt werden!'
+      },
+      { name:'5 Brustkompressionen',
+        short:'Umdrehen · 2 Finger auf Brustbeinmitte',
+        instruction:'Baby umdrehen: <strong>rückenlings auf Unterarm</strong>, Kopf tief halten. <strong>2 Finger auf Brustbeinmitte</strong>. <strong>5 kräftige kurze Drücke nach innen.</strong> Wechseln: 5 Rücken → 5 Brust.',
+        speak:'Baby umdrehen, Rücken auf dem Unterarm, Kopf tief. 2 Finger auf Brustbeinmitte. 5 kräftige Drücke. Wechseln: 5 Rückenschläge, 5 Brustdrücke.',
+      },
+      { name:'Bewusstlos → Baby-CPR',
+        instruction:'Wird Baby bewusstlos → auf harte Unterlage → <strong>Baby-CPR starten</strong>.',
+        speak:'Wird das Baby bewusstlos: auf harte Unterlage legen und Baby-CPR starten.',
+        type:'cpr', isBaby: true
+      }
+    ]
+  },
+
+  baby_poison_conscious: {
+    title:'Kind – Gift geschluckt', icon:'🧴', sub:'Giftnotruf ZUERST',
+    steps:[
+      { name:'Giftnotruf – ZUERST',
+        instruction:'Ruf den <strong>Giftnotruf an bevor du irgendetwas tust</strong>:<br><br>🔴 <strong>030 19240</strong> (Berlin/Nord)<br>🔴 <strong>0228 19240</strong> (Bonn/West)<br>🔴 <strong>0361 730730</strong> (Erfurt/Mitte)<br><br>Nenne: Was, wann, wie viel, <strong>Alter und Gewicht des Kindes</strong>.',
+        warn:'⚠️ KEIN Erbrechen einleiten ohne Rücksprache!'
+      },
+      { name:'Kind beobachten',
+        instruction:'Bewusstsein und Atmung laufend prüfen. Bewusstlos → Seitenlage + 112.',
+        speak:'Kind laufend beobachten. Bei Bewusstlosigkeit Seitenlage und 112 rufen.'
+      }
+    ]
+  },
+
+  baby_burn: {
+    title:'Baby / Kind – Verbrühung', icon:'💧', sub:'Kühlen ohne auskühlen',
+    steps:[
+      { name:'Benetzte Kleidung entfernen',
+        short:'Sofort – hält Wärme!',
+        instruction:'<strong>Benetzte Kleidung sofort entfernen</strong> – hält die Hitze. Klebt Kleidung an Haut → nicht entfernen. Windel bei Unterleibsverbrühung sofort ab.',
+        speak:'Benetzte Kleidung sofort entfernen. Klebt sie an der Haut, nicht entfernen.',
+      },
+      { name:'Kühlen – nur die Wunde',
+        short:'Lauwarmes Wasser · 10 Min. · NUR Wunde!',
+        instruction:'Lauwarmes Wasser (15–20°C) <strong>nur auf die Wunde</strong>, 10 Minuten. <strong>KEIN Eis</strong>. Den Rest des Körpers <strong>warm halten</strong> – Kleinkinder kühlen sehr schnell aus!',
+        speak:'Nur die Wunde 10 Minuten mit lauwarmem Wasser kühlen. Den Rest des Körpers warm halten. Kleinkinder kühlen schnell aus.',
+        warn:'⚠️ Kleinkinder kühlen sehr schnell aus – nie den ganzen Körper kühlen!'
+      },
+      { name:'Abdecken + Arzt',
+        instruction:'Wunde steril abdecken. <strong>Immer Kinderarzt</strong> aufsuchen bei Kindern unter 2 Jahren. Bei größerer Fläche oder Gesicht → sofort <strong>112</strong>.',
+        speak:'Wunde steril abdecken. Bei Kindern unter 2 Jahren immer zum Kinderarzt. Bei größerer Fläche sofort 112.'
+      }
+    ]
+  }
+};
+
+// ════════════════════════════════════════════════════════
+//  AUDIO ENGINE
+// ════════════════════════════════════════════════════════
+let audioCtx = null;
+let metronomeTimer = null;
+let cprCount = 0;
+let cprPhase = 'compress'; // 'compress' | 'breathe'
+let isBabyCPR = false;
+
+function initAudio() {
+  if (audioCtx) return;
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch(e) { console.warn('AudioContext:', e); }
+}
+
+function playBeep(freq, dur, vol) {
+  if (!audioCtx) return;
+  try {
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.frequency.value = freq || 880;
+    g.gain.setValueAtTime(vol || 0.7, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + (dur || 0.08));
+    o.start(t); o.stop(t + (dur || 0.08));
+  } catch(e) {}
+}
+
+function startMetronome() {
+  stopMetronome();
+  cprCount = 0;
+  cprPhase = 'compress';
+  updateCPRDisplay();
+  const bpm = 100, interval = 60000 / bpm;
+  function tick() {
+    if (cprPhase !== 'compress') return;
+    cprCount++;
+    playBeep(cprCount === 30 ? 660 : 880, 0.07, 0.8);
+    flashCPRCount();
+    updateCPRDisplay();
+    if (cprCount >= 30) {
+      setTimeout(enterBreathePhase, 200);
+    }
+  }
+  tick();
+  metronomeTimer = setInterval(tick, interval);
+}
+
+function stopMetronome() {
+  if (metronomeTimer) { clearInterval(metronomeTimer); metronomeTimer = null; }
+}
+
+function enterBreathePhase() {
+  stopMetronome();
+  cprPhase = 'breathe';
+  document.getElementById('cpr-phase-label').textContent = 'JETZT BEATMEN';
+  document.getElementById('cpr-phase-label').className = 'cpr-phase-label breathe-phase';
+  document.getElementById('cpr-depth').textContent = isBabyCPR ? 'Mund + Nase · 2× sanft einblasen' : 'Kopf überstrecken · Nase zu · 2× einblasen';
+  document.getElementById('cpr-instruction').textContent = isBabyCPR
+    ? 'Bedecke Mund UND Nase · Sanft einblasen (Wangenmenge) · Brust hebt sich'
+    : 'Kopf überstrecken · Nase zuhalten · Tief einblasen bis Brust sich hebt';
+  document.getElementById('cpr-count').textContent = '2×';
+  document.getElementById('cpr-of').textContent = 'beatmen';
+  document.getElementById('cpr-arc').style.strokeDashoffset = '0';
+  document.getElementById('btn-breathe-done').style.display = 'block';
+  playBeep(440, 0.4, 0.6);
+  speakText('Jetzt 2 Mal beatmen. Dann weiter drücken.');
+}
+
+function resumeCompressions() {
+  document.getElementById('btn-breathe-done').style.display = 'none';
+  document.getElementById('cpr-phase-label').className = 'cpr-phase-label';
+  document.getElementById('cpr-phase-label').textContent = 'DRÜCKEN';
+  document.getElementById('cpr-depth').textContent = isBabyCPR ? '4 cm tief · 2 Finger · 100–120/min' : '5–6 cm tief · Arme gestreckt';
+  document.getElementById('cpr-instruction').textContent = isBabyCPR
+    ? '2 Finger auf Brustmitte · 1 Fingerbreite unter Nippellinie'
+    : 'Handballen auf Brustkorbmitte · Zweite Hand darüber · Vollständig entlasten';
+  startMetronome();
+}
+
+function updateCPRDisplay() {
+  const countEl = document.getElementById('cpr-count');
+  const arcEl   = document.getElementById('cpr-arc');
+  const ofEl    = document.getElementById('cpr-of');
+  if (cprPhase !== 'compress') return;
+  countEl.textContent = cprCount;
+  ofEl.textContent = 'von 30';
+  const circ = 628;
+  const offset = circ - (circ * (cprCount / 30));
+  arcEl.style.strokeDashoffset = offset;
+}
+
+function flashCPRCount() {
+  const el = document.getElementById('cpr-count');
+  el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 120);
+}
+
+// ════════════════════════════════════════════════════════
+//  VOICE ENGINE
+// ════════════════════════════════════════════════════════
+const synth  = window.speechSynthesis;
+let   voices = [];
+let   ttsTimer = null;
+
+function initVoices() {
+  voices = synth ? synth.getVoices() : [];
+  if (synth && synth.onvoiceschanged !== undefined)
+    synth.onvoiceschanged = () => { voices = synth.getVoices(); };
+}
+
+function getDeVoice() {
+  if (!voices.length) voices = synth.getVoices();
+  return voices.find(v => v.lang === 'de-DE' && v.localService)
+      || voices.find(v => v.lang.startsWith('de') && v.localService)
+      || voices.find(v => v.lang.startsWith('de'))
+      || voices[0] || null;
+}
+
+function speakText(text) {
+  if (!synth || !text) return;
+  clearTimeout(ttsTimer);
+  synth.cancel();
+  ttsTimer = setTimeout(() => {
+    const sentences = text.match(/[^.!?\n]+[.!?\n]*/g) || [text];
+    let i = 0;
+    function next() {
+      if (i >= sentences.length) return;
+      const s = sentences[i++].trim().replace(/<[^>]+>/g, '');
+      if (!s) { next(); return; }
+      const u = new SpeechSynthesisUtterance(s);
+      const v = getDeVoice();
+      if (v) u.voice = v;
+      u.lang = 'de-DE'; u.rate = 0.95; u.volume = 1;
+      u.onend = next;
+      u.onerror = e => { if (e.error !== 'interrupted') next(); };
+      synth.speak(u);
+    }
+    next();
+  }, 150);
+}
+
+// STT for yes/no
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null;
+let recogActive = false;
+
+function listenYesNo() {
+  if (!SpeechRec) { showToast('Mikrofon nicht verfügbar – bitte Ja/Nein tippen'); return; }
+  if (recogActive) { stopRecog(); return; }
+  startRecog();
+}
+
+function startRecog() {
+  try {
+    recog = new SpeechRec();
+    recog.lang = 'de-DE';
+    recog.continuous = false;
+    recog.interimResults = false;
+    recog.maxAlternatives = 3;
+    recog.onresult = e => {
+      const r = e.results[0][0].transcript.toLowerCase().trim();
+      stopRecog();
+      handleVoiceAnswer(r);
+    };
+    recog.onerror = e => {
+      stopRecog();
+      if (e.error === 'not-allowed') showToast('Mikrofonzugriff verweigert');
+      else if (e.error === 'network') showToast('Spracherkennung benötigt Internet');
+      else showToast('Nichts erkannt – bitte Ja/Nein tippen');
+    };
+    recog.onend = () => stopRecog();
+    recog.start();
+    recogActive = true;
+    document.getElementById('triage-mic').classList.add('listening');
+    showToast('🎙️ Höre … spreche „Ja" oder „Nein"');
+  } catch(e) { showToast('Mikrofon nicht verfügbar'); }
+}
+
+function stopRecog() {
+  recogActive = false;
+  const m = document.getElementById('triage-mic');
+  if (m) m.classList.remove('listening');
+  if (recog) { try { recog.stop(); } catch(e){} recog = null; }
+}
+
+function handleVoiceAnswer(text) {
+  const yes = ['ja','yes','jaa','jaaa','jo','klar','richtig','stimmt','genau','okay'];
+  const no  = ['nein','no','nee','nö','nicht','negativ'];
+  if (yes.some(w => text.includes(w))) { answerTriage(true); }
+  else if (no.some(w => text.includes(w))) { answerTriage(false); }
+  else { showToast(`Nicht erkannt: „${text}" – bitte Ja/Nein tippen`); }
+}
+
+// ════════════════════════════════════════════════════════
+//  APP STATE
+// ════════════════════════════════════════════════════════
+let curSymptomId  = null;
+let curTriageArr  = [];
+let curQIdx       = 0;
+let triageHistory = []; // stack of {qIdx} for back
+let curProtocol   = null;
+let curStepIdx    = 0;
+let doneSteps     = new Set();
+
+// ════════════════════════════════════════════════════════
+//  SCREENS
+// ════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('show'));
+  document.getElementById(id).classList.add('show');
+}
+
+function startApp() {
+  initAudio();
+  initVoices();
+  // prime TTS with silent utterance (iOS requirement)
+  if (synth) { const u = new SpeechSynthesisUtterance(''); synth.speak(u); synth.cancel(); }
+  buildHome();
+  showScreen('home');
+}
+
+// ── HOME ────────────────────────────────────────────────
+function buildHome() {
+  const g = document.getElementById('symptom-grid');
+  g.innerHTML = '';
+  SYMPTOMS.forEach(s => {
+    const d = document.createElement('div');
+    d.className = `sym-card ${s.sev}`;
+    d.innerHTML = `
+      <div class="sym-icon">${s.icon}</div>
+      <div class="sym-label">${s.label}</div>
+      <div class="sym-desc">${s.desc}</div>
+      <span class="sym-sev">${s.sev_label}</span>`;
+    d.onclick = () => onSymptomTap(s.id);
+    g.appendChild(d);
+  });
+}
+
+function onSymptomTap(id) {
+  if (id === 'baby') {
+    buildBabyMenu();
+    showScreen('baby-screen');
+    return;
+  }
+  startTriage(id);
+}
+
+// ── BABY MENU ───────────────────────────────────────────
+function buildBabyMenu() {
+  const g = document.getElementById('baby-grid');
+  g.innerHTML = '';
+  BABY_SYMS.forEach(s => {
+    const d = document.createElement('div');
+    d.className = 'baby-sym';
+    d.innerHTML = `
+      <div class="baby-sym-icon">${s.icon}</div>
+      <div class="baby-sym-text">
+        <div class="baby-sym-label">${s.label}</div>
+        <div class="baby-sym-desc">${s.desc}</div>
+      </div>`;
+    d.onclick = () => startTriage(s.id);
+    g.appendChild(d);
+  });
+}
+
+// ── TRIAGE ──────────────────────────────────────────────
+function startTriage(symId) {
+  curSymptomId = symId;
+  curTriageArr = TRIAGES[symId];
+  if (!curTriageArr || !curTriageArr.length) {
+    // no triage, go straight to check if there's a direct protocol
+    return;
+  }
+  curQIdx = 0;
+  triageHistory = [];
+  const sym = [...SYMPTOMS, ...BABY_SYMS].find(s => s.id === symId);
+  document.getElementById('triage-title').textContent = sym ? sym.icon + ' ' + sym.label : symId;
+  showTriageQ(0);
+  showScreen('triage');
+}
+
+function findQIdx(id) {
+  return curTriageArr.findIndex(q => q.id === id);
+}
+
+function showTriageQ(idx) {
+  curQIdx = idx;
+  const q = curTriageArr[idx];
+  if (!q) return;
+
+  document.getElementById('triage-qnum').textContent = `Frage ${idx + 1} von ${curTriageArr.length}`;
+  document.getElementById('q-badge').textContent = 'BEOBACHTUNG';
+  document.getElementById('q-text').textContent   = q.q;
+  document.getElementById('q-sub').textContent    = q.sub || '';
+  document.getElementById('q-sub').style.display  = q.sub ? 'block' : 'none';
+  const warnEl = document.getElementById('q-warn');
+  if (q.warn) { warnEl.textContent = q.warn; warnEl.style.display = 'block'; }
+  else warnEl.style.display = 'none';
+
+  // Buttons
+  const btns = document.getElementById('triage-btns');
+  btns.innerHTML = '';
+  const yL = q.yesLabel || '✓ Ja';
+  const nL = q.noLabel  || '✗ Nein';
+  const yBtn = document.createElement('button');
+  yBtn.className = 'triage-btn btn-yes';
+  yBtn.textContent = yL;
+  yBtn.onclick = () => { stopRecog(); answerTriage(true); };
+  const nBtn = document.createElement('button');
+  nBtn.className = 'triage-btn btn-no';
+  nBtn.textContent = nL;
+  nBtn.onclick = () => { stopRecog(); answerTriage(false); };
+  btns.appendChild(yBtn);
+  btns.appendChild(nBtn);
+
+  if (q.speak) speakText(q.speak);
+
+  // Voice row
+  const vr = document.getElementById('voice-row');
+  vr.style.display = SpeechRec ? 'flex' : 'none';
+}
+
+function answerTriage(yes) {
+  const q = curTriageArr[curQIdx];
+  if (!q) return;
+  triageHistory.push(curQIdx);
+  const branch = yes ? q.yes : q.no;
+  if (branch.protocol) {
+    loadProtocol(branch.protocol);
+  } else if (branch.next) {
+    const nIdx = findQIdx(branch.next);
+    if (nIdx >= 0) showTriageQ(nIdx);
+  }
+}
+
+function triageBack() {
+  if (triageHistory.length > 0) {
+    const prev = triageHistory.pop();
+    showTriageQ(prev);
+  } else {
+    // back to symptom origin
+    if (curSymptomId && curSymptomId.startsWith('baby-')) showScreen('baby-screen');
+    else showScreen('home');
+  }
+}
+
+// ── PROTOCOL ────────────────────────────────────────────
+function loadProtocol(protoId) {
+  curProtocol = PROTOCOLS[protoId];
+  if (!curProtocol) { showToast('Protokoll nicht gefunden: ' + protoId); return; }
+  curStepIdx = 0;
+  doneSteps  = new Set();
+  isBabyCPR  = !!curProtocol.isBaby;
+  document.getElementById('proto-title').textContent = curProtocol.icon + ' ' + curProtocol.title;
+  document.getElementById('proto-sub').textContent   = curProtocol.sub || '';
+  renderProtocol();
+  showScreen('proto');
+}
+
+function renderProtocol() {
+  const steps = curProtocol.steps;
+  updateProtoProgress();
+  const container = document.getElementById('proto-steps');
+  container.innerHTML = '';
+
+  steps.forEach((s, i) => {
+    const isActive = i === curStepIdx;
+    const isDone   = doneSteps.has(i);
+    const card = document.createElement('div');
+    card.className = 'step-card' + (isActive ? ' active-step' : isDone ? ' done-step' : '');
+    card.id = 'sc' + i;
+
+    let bodyHtml = '';
+    if (isActive) {
+      bodyHtml += `<div class="step-instruction">${s.instruction}</div>`;
+      if (s.warn) bodyHtml += `<div class="step-warn">${s.warn}</div>`;
+      if (s.tip)  bodyHtml += `<div class="step-tip">${s.tip}</div>`;
+      if (s.type === 'cpr') {
+        bodyHtml += `<button class="btn-cpr-launch" onclick="launchCPR()">❤️ HERZDRUCKMASSAGE STARTEN</button>`;
+        bodyHtml += `<button class="btn-step-done" style="margin-top:8px;background:var(--s2);color:var(--muted);border:1px solid var(--border2);box-shadow:none" onclick="advanceStep(${i})">CPR wurde beendet – weiter</button>`;
+      } else if (s.type === 'loop') {
+        bodyHtml += `<button class="btn-step-done" onclick="loopStep(${s.loopTo || 0})">↺ Nächster Zyklus – erneut starten</button>`;
+      } else {
+        const isFinal = i === steps.length - 1;
+        bodyHtml += `<button class="btn-step-done${isFinal ? ' final' : ''}" onclick="advanceStep(${i})">${isFinal ? '✓ Abgeschlossen' : '✓ Erledigt – weiter'}</button>`;
+      }
+    }
+
+    card.innerHTML = `
+      <div class="step-header" onclick="tapStep(${i})">
+        <div class="step-num">${isDone ? '✓' : i + 1}</div>
+        <div class="step-texts">
+          <div class="step-name">${s.name}</div>
+          <div class="step-short">${s.short || ''}</div>
+        </div>
+        <div class="step-spk" onclick="event.stopPropagation();speakStep(${i})" title="Vorlesen">🔊</div>
+      </div>
+      <div class="step-body">${bodyHtml}</div>`;
+
+    container.appendChild(card);
+  });
+
+  // scroll active step into view
+  setTimeout(() => {
+    const el = document.getElementById('sc' + curStepIdx);
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  }, 80);
+
+  // auto-speak current step
+  const cs = steps[curStepIdx];
+  if (cs && cs.speak) setTimeout(() => speakText(cs.speak), 200);
+}
+
+function tapStep(i) {
+  curStepIdx = i;
+  renderProtocol();
+}
+
+function advanceStep(i) {
+  doneSteps.add(i);
+  let next = -1;
+  for (let j = i + 1; j < curProtocol.steps.length; j++) {
+    if (!doneSteps.has(j)) { next = j; break; }
+  }
+  if (next >= 0) { curStepIdx = next; renderProtocol(); }
+  else { showScreen('done-screen'); }
+}
+
+function loopStep(to) {
+  curStepIdx = to;
+  doneSteps.clear();
+  renderProtocol();
+}
+
+function speakStep(i) {
+  const s = curProtocol.steps[i];
+  if (!s) return;
+  speakText(s.speak || s.instruction.replace(/<[^>]+>/g, ''));
+}
+
+function updateProtoProgress() {
+  const total = curProtocol.steps.length;
+  const done  = doneSteps.size;
+  const pct   = total > 0 ? (done / total) * 100 : 0;
+  document.getElementById('proto-fill').style.width = pct + '%';
+  document.getElementById('proto-prog-lbl').textContent = done + ' / ' + total + ' Schritte';
+}
+
+function protoBack() {
+  synth && synth.cancel();
+  showScreen('triage');
+}
+
+// ── CPR SCREEN ──────────────────────────────────────────
+function launchCPR() {
+  const label = isBabyCPR ? 'SÄUGLINGS-CPR' : 'HERZDRUCKMASSAGE';
+  document.getElementById('cpr-mode-label').textContent = label;
+  document.getElementById('cpr-phase-label').textContent = 'DRÜCKEN';
+  document.getElementById('cpr-phase-label').className = 'cpr-phase-label';
+  document.getElementById('cpr-depth').textContent = isBabyCPR ? '4 cm tief · 2 Finger · 100–120/min' : '5–6 cm tief · Arme gestreckt';
+  document.getElementById('cpr-instruction').textContent = isBabyCPR
+    ? '2 Finger auf Brustmitte · 1 Fingerbreite unter Nippellinie'
+    : 'Handballen auf Brustkorbmitte · Zweite Hand darüber · Vollständig entlasten';
+  document.getElementById('btn-breathe-done').style.display = 'none';
+  synth && synth.cancel();
+  showScreen('cpr-screen');
+  setTimeout(startMetronome, 300);
+}
+
+function stopCPR() {
+  stopMetronome();
+  synth && synth.cancel();
+  showScreen('proto');
+}
+
+// ════════════════════════════════════════════════════════
+//  NOTRUF MODAL
+// ════════════════════════════════════════════════════════
+function showNotruf() { document.getElementById('notruf-modal').classList.add('show'); }
+function closeNotruf() { document.getElementById('notruf-modal').classList.remove('show'); }
+function call(n) { window.location.href = 'tel:' + n; }
+
+// ════════════════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════════════════
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+initVoices();
+</script>
+
+<script>
+// Service Worker registrieren (PWA / Offline)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('[SW] Registriert:', reg.scope))
+      .catch(err => console.log('[SW] Fehler:', err));
+  });
+}
+</script>
+</body>
+</html>
